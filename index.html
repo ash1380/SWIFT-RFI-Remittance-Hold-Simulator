@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আন্তর্জাতিক ব্যাংক ট্রান্সফার ও SWIFT RFI সিমুলেটর</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent-green: #15803d;
+      --accent-green-bg: #dcfce7;
+      --accent-red: #b91c1c;
+      --accent-red-bg: #fee2e2;
+      --accent-amber: #b45309;
+      --accent-amber-bg: #fef3c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'SolaimanLipi', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 24px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .header-text h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .header-text p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .export-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-export {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-export:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      position: relative;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .seal-banner {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 2px dashed var(--primary);
+      background: #f0fdfa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .seal-stamp {
+      border: 3px double var(--accent-green);
+      color: var(--accent-green);
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+      background: rgba(255, 255, 255, 0.85);
+      text-align: center;
+    }
+
+    .seal-stamp.hold {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .seal-stamp.rejected {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .step-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-copy {
+      background: #0284c7;
+      color: #fff;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+    }
+    .btn-copy:hover { background: #0369a1; }
+
+    .steps-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-item {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      opacity: 0.55;
+      transition: all 0.25s ease;
+    }
+
+    .step-item.active {
+      opacity: 1;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.1);
+    }
+
+    .step-item.completed {
+      opacity: 0.92;
+      background: #ffffff;
+      border-color: #94a3b8;
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .step-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .step-item.active .step-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .step-time {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .step-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 0.94rem;
+      color: #334155;
+    }
+
+    .outcome-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .outcome-approve {
+      background: var(--accent-green-bg);
+      border: 1px solid #86efac;
+      color: var(--accent-green);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .outcome-reject {
+      background: var(--accent-red-bg);
+      border: 1px solid #fca5a5;
+      color: var(--accent-red);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .swift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .swift-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .swift-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #334155;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+
+    pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      color: #f8fafc;
+      flex: 1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .export-actions, .step-controls, .btn-copy, .btn-secondary { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #94a3b8; break-inside: avoid; }
+      header { background: #0f766e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .step-item { opacity: 1 !important; border-color: #cbd5e1 !important; }
+      .swift-box { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #94a3b8; }
+      .swift-box-header { color: #0f766e !important; border-bottom-color: #cbd5e1; }
+      pre { color: #0f172a !important; }
+      .seal-stamp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="captureArea">
+  <header>
+    <div class="header-text">
+      <h1>আন্তর্জাতিক ব্যাংক ট্রান্সফার ও SWIFT RFI সিমুলেটর</h1>
+      <p>লেনদেন হোল্ড (Hold) হলে প্রেরক ও গ্রহণকারী ব্যাংকের মধ্যে তথ্য আদান-প্রদান (MT199 / camt.110) এবং সমাধান প্রক্রিয়া</p>
+    </div>
+    <div class="export-actions">
+      <button class="btn-export" onclick="downloadPNG()">🖼️ PNG ছবি ডাউনলোড</button>
+      <button class="btn-export" onclick="exportPDF()">📄 PDF / প্রিন্ট রিপোর্ট</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-title">
+      <span>১. লেনদেনের তথ্য ও অনুমোদনের সিল কাস্টমাইজ করুন</span>
+      <button class="btn-secondary" onclick="resetDefaults()" style="font-size:0.82rem; padding:5px 10px;">ডিফল্ট তথ্য ফিরিয়ে আনুন</button>
+    </div>
+    <div class="grid-form">
+      <div class="form-group">
+        <label>প্রেরক ব্যাংক (Sender Bank)</label>
+        <input type="text" id="senderBank" value="Bangkok Bank PLC, Thailand" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>প্রেরক ব্যাংকের SWIFT কোড</label>
+        <input type="text" id="senderSwift" value="BKKBTHBK" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>প্রেরক প্রতিষ্ঠান / ব্যক্তি ও অ্যাকাউন্ট</label>
+        <input type="text" id="senderAcc" value="GLO (Acc: 982XXXXXXXX38)" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>গ্রহণকারী ব্যাংক (Receiver Bank)</label>
+        <input type="text" id="receiverBank" value="Agrani Bank PLC, Bangladesh" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>গ্রহণকারী ব্যাংকের SWIFT কোড</label>
+        <input type="text" id="receiverSwift" value="AGBKBDDH" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>প্রাপকের অ্যাকাউন্ট নম্বর</label>
+        <input type="text" id="receiverAcc" value="0200009870056" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>টাকার পরিমাণ ও মুদ্রা</label>
+        <input type="text" id="amount" value="4,794,626.00 THB" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>UETR ট্র্যাকিং নম্বর</label>
+        <input type="text" id="uetr" value="97ed4827-7bf6-4497-9619-5eb84e1690bf" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>অনুমোদনের স্ট্যাটাস (Approval Status)</label>
+        <select id="approvalStatus" onchange="updateAll()">
+          <option value="APPROVED">APPROVED & CLEARED (অনুমোদিত)</option>
+          <option value="PENDING">PENDING COMPLIANCE (যাচাইধীন / হোল্ড)</option>
+          <option value="REJECTED">DECLINED / RETURNED (ফেরত পাঠানো হয়েছে)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>সিলের প্রতিষ্ঠানের নাম (Custom Seal Org)</label>
+        <input type="text" id="sealOrg" value="AGRANI BANK PLC • INTL DIV" oninput="updateAll()">
+      </div>
+      <div class="form-group">
+        <label>অথরাইজড অফিসার / রেফারেন্স আইডি</label>
+        <input type="text" id="sealOfficer" value="OFFICER ID: BD-AML-4092" oninput="updateAll()">
+      </div>
+    </div>
+
+    <div class="seal-banner">
+      <div>
+        <strong style="color:var(--primary-dark); font-size:0.95rem;">অফিশিয়াল সিল ও স্ট্যাটাস প্রিভিউ (PDF ও PNG রিপোর্টে যুক্ত হবে):</strong>
+        <div id="sealMetaText" style="font-size:0.85rem; color:var(--muted);"></div>
+      </div>
+      <div id="sealStampPreview" class="seal-stamp"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>২. ধাপে ধাপে ব্যাংকিং ও কমপ্লায়েন্স ফ্লো</span>
+      <span id="stepCounter" style="font-size:0.9rem; color:var(--muted);">ধাপ ১ / ৫</span>
+    </div>
+
+    <div class="step-controls">
+      <div class="btn-group">
+        <button class="btn-secondary" id="prevBtn" onclick="changeStep(-1)" disabled>← পূর্ববর্তী ধাপ</button>
+        <button class="btn-primary" id="nextBtn" onclick="changeStep(1)">পরবর্তী ধাপ →</button>
+      </div>
+      <button class="btn-secondary" onclick="showAllSteps()">সব ধাপ একসাথে দেখুন</button>
+    </div>
+
+    <div class="steps-wrapper" id="stepsContainer"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>৩. কপিযোগ্য ইংরেজি SWIFT MT199 (RFI) মেসেজ টেমপ্লেট</span>
+    </div>
+    <div class="swift-grid">
+      <div class="swift-box">
+        <div class="swift-box-header">
+          <span>প্রশ্ন মেসেজ (Receiver → Sender Bank)</span>
+          <button class="btn-copy" onclick="copyText('rfiQueryText')">কপি করুন</button>
+        </div>
+        <pre id="rfiQueryText"></pre>
+      </div>
+      <div class="swift-box">
+        <div class="swift-box-header">
+          <span>উত্তর মেসেজ (Sender → Receiver Bank)</span>
+          <button class="btn-copy" onclick="copyText('rfiReplyText')">কপি করুন</button>
+        </div>
+        <pre id="rfiReplyText"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">সম্পন্ন হয়েছে!</div>
+
+<script>
+  let currentStep = 1;
+  let showAll = false;
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.innerText = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  function getValues() {
+    return {
+      senderBank: document.getElementById('senderBank').value || 'Bangkok Bank PLC',
+      senderSwift: document.getElementById('senderSwift').value || 'BKKBTHBK',
+      senderAcc: document.getElementById('senderAcc').value || 'GLO (982XXXXXXXX38)',
+      receiverBank: document.getElementById('receiverBank').value || 'Agrani Bank PLC',
+      receiverSwift: document.getElementById('receiverSwift').value || 'AGBKBDDH',
+      receiverAcc: document.getElementById('receiverAcc').value || '0200009870056',
+      amount: document.getElementById('amount').value || '4,794,626.00 THB',
+      uetr: document.getElementById('uetr').value || '97ed4827-7bf6-4497-9619-5eb84e1690bf',
+      approvalStatus: document.getElementById('approvalStatus').value || 'APPROVED',
+      sealOrg: document.getElementById('sealOrg').value || 'AGRANI BANK PLC • INTL DIV',
+      sealOfficer: document.getElementById('sealOfficer').value || 'OFFICER ID: BD-AML-4092'
+    };
+  }
+
+  function renderSeal() {
+    const v = getValues();
+    const stampEl = document.getElementById('sealStampPreview');
+    const metaEl = document.getElementById('sealMetaText');
+    const dateStr = new Date().toISOString().slice(0, 10);
+
+    stampEl.className = 'seal-stamp';
+    let statusLabel = 'APPROVED & CLEARED';
+    if (v.approvalStatus === 'PENDING') {
+      stampEl.classList.add('hold');
+      statusLabel = 'HOLD • PENDING RFI';
+    } else if (v.approvalStatus === 'REJECTED') {
+      stampEl.classList.add('rejected');
+      statusLabel = 'DECLINED & RETURNED';
+    }
+
+    stampEl.innerHTML = `${v.sealOrg}<br><span style="font-size:1.05rem;">[ ${statusLabel} ]</span><br><span style="font-size:0.75rem;">${v.sealOfficer} • ${dateStr}</span>`;
+    metaEl.innerText = `প্রতিষ্ঠান: ${v.sealOrg} | স্ট্যাটাস: ${statusLabel} | তারিখ: ${dateStr}`;
+  }
+
+  function renderSteps() {
+    const v = getValues();
+    const stepsData = [
+      {
+        num: 1,
+        time: "দিন ১ • সকাল (ফি: ০)",
+        title: "পেমেন্ট প্রেরণ ও কমপ্লায়েন্স হোল্ড (Hold)",
+        desc: `<strong>${v.senderBank}</strong> তাদের কাস্টমার <strong>${v.senderAcc}</strong> থেকে <strong>${v.amount}</strong> বাংলাদেশের <strong>${v.receiverBank}</strong>-এর অ্যাকাউন্ট (<code>${v.receiverAcc}</code>)-এ পাঠায়। বড় অঙ্কের অর্থ ও উৎসের প্রকৃতি যাচাইয়ের জন্য ${v.receiverBank}-এর AML/CFT টিম টাকাটি সাময়িকভাবে <strong>Hold</strong> করে রাখে।`
+      },
+      {
+        num: 2,
+        time: "দিন ১ • বিকেল (ফি: ০)",
+        title: "SWIFT RFI (MT199 / camt.110) তথ্য তলব",
+        desc: `<strong>${v.receiverBank}</strong> সরাসরি কাস্টমারকে না ধরে SWIFT নেটওয়ার্কের মাধ্যমে UETR (<code>${v.uetr}</code>) উল্লেখ করে <strong>${v.senderBank}</strong>-এর কাছে অফিশিয়াল RFI বার্তা পাঠায়—যেখানে অর্থের প্রকৃত উদ্দেশ্য, চুক্তিপত্র/ইনভয়েস এবং প্রাপকের সাথে সম্পর্ক জানতে চাওয়া হয়।`
+      },
+      {
+        num: 3,
+        time: "দিন ২ • সকাল (কাস্টমার ভেরিফিকেশন)",
+        title: "প্রেরক ব্যাংক কর্তৃক ডকুমেন্ট সংগ্রহ",
+        desc: `<strong>${v.senderBank}</strong>-এর ইনভেস্টিগেশন বিভাগ তাদের কাস্টমার <strong>${v.senderAcc}</strong>-এর সাথে যোগাযোগ করে। কাস্টমার বৈধ উৎস ও পেমেন্ট অনুমোদনের অফিশিয়াল ডকুমেন্টস ব্যাংকে জমা দেন।`
+      },
+      {
+        num: 4,
+        time: "দিন ২ • বিকেল (ফি: ০)",
+        title: "ফিরতি SWIFT উত্তর প্রেরণ (MT199 Reply / camt.111)",
+        desc: `ডকুমেন্টস যাচাই করে সন্তুষ্ট হওয়ার পর <strong>${v.senderBank}</strong> ফিরতি SWIFT মেসেজের মাধ্যমে <strong>${v.receiverBank}</strong>-কে নিশ্চিত করে যে কাস্টমার KYC ভেরিফায়েড এবং লেনদেনের সপক্ষে নথিপত্র সংরক্ষিত আছে।`
+      },
+      {
+        num: 5,
+        time: "দিন ৩ • চূড়ান্ত নিষ্পত্তি",
+        title: "গ্রহণকারী ব্যাংকের চূড়ান্ত সিদ্ধান্ত",
+        desc: `প্রাপ্ত তথ্য যাচাই করে <strong>${v.receiverBank}</strong> নিচের দুটি সিদ্ধান্তের যেকোনো একটি নেয়:`,
+        isFinal: true
+      }
+    ];
+
+    const container = document.getElementById('stepsContainer');
+    container.innerHTML = '';
+
+    stepsData.forEach(s => {
+      let stateClass = '';
+      if (showAll || s.num === currentStep) {
+        stateClass = 'active';
+      } else if (s.num < currentStep) {
+        stateClass = 'completed';
+      }
+
+      let finalHtml = '';
+      if (s.isFinal) {
+        finalHtml = `<div class="outcome-box">
+          <div class="outcome-approve">
+            <strong>✓ বৈধ খাত প্রমাণিত হলে:</strong> হোল্ড তুলে নিয়ে <code>${v.receiverAcc}</code> অ্যাকাউন্টে <strong>${v.amount}</strong> (সমপরিমাণ BDT) জমা করা হবে।
+          </div>
+          <div class="outcome-reject">
+            <strong>✕ নিষিদ্ধ খাত (যেমন লটারি/জুয়া) হলে:</strong> লেনদেন বাতিল করে মধ্যবর্তী ব্যাংকের ফি (~$30-$50) কেটে মূল টাকা <strong>${v.senderBank}</strong>-এ ফেরত পাঠানো হবে।
+          </div>
+        </div>`;
+      }
+
+      container.innerHTML += `<div class="step-item ${stateClass}">
+        <div class="step-header">
+          <span class="step-badge">ধাপ ${s.num}</span>
+          <span class="step-time">${s.time}</span>
+        </div>
+        <div class="step-title">${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+        ${finalHtml}
+      </div>`;
+    });
+
+    document.getElementById('stepCounter').innerText = showAll ? 'সব ধাপ প্রদর্শিত' : `ধাপ ${currentStep} / 5`;
+    document.getElementById('prevBtn').disabled = showAll || currentStep === 1;
+    document.getElementById('nextBtn').disabled = showAll || currentStep === 5;
+  }
+
+  function renderSwiftMessages() {
+    const v = getValues();
+    const today = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+
+    const queryMsg = `{1:F01${v.receiverSwift}XXXX0000000000}
+{2:I199${v.senderSwift}XXXXN}
+{3:{121:${v.uetr}}}
+{4:
+:20:RFI${today}001
+:21:${v.uetr.slice(0, 16).toUpperCase()}
+:79:ATTN: COMPLIANCE / INVESTIGATION DEPT
+${v.senderBank.toUpperCase()}
+
+WE REFER TO YOUR PAYMENT FOR ${v.amount}
+CREDITING BENEFICIARY ACCOUNT ${v.receiverAcc}
+ORDERING CUSTOMER: ${v.senderAcc}
+
+FOR LOCAL AML/COMPLIANCE CLEARANCE, PLEASE PROVIDE:
+
+1. EXACT PURPOSE OF REMITTANCE AND NATURE OF UNDERLYING TRANSACTION.
+2. CONFIRMATION OF VERIFIED KYC AND SOURCE OF FUNDS.
+3. RELATIONSHIP BETWEEN ORDERING CUSTOMER AND BENEFICIARY.
+
+FUNDS ARE HELD PENDING YOUR URGENT SWIFT REPLY.
+REGARDS,
+INTERNATIONAL DIVISION
+${v.receiverBank.toUpperCase()}
+-}`;
+
+    const replyMsg = `{1:F01${v.senderSwift}XXXX0000000000}
+{2:I199${v.receiverSwift}XXXXN}
+{3:{121:${v.uetr}}}
+{4:
+:20:REP${today}001
+:21:RFI${today}001
+:79:ATTN: INTERNATIONAL DIVISION
+${v.receiverBank.toUpperCase()}
+
+WE REFER TO YOUR RFI MESSAGE REGARDING UETR ${v.uetr}
+FOR AMOUNT ${v.amount} TO ACCOUNT ${v.receiverAcc}.
+
+OUR ORDERING CUSTOMER ${v.senderAcc} CONFIRMS:
+
+1. PURPOSE: [INSERT VERIFIED PURPOSE / CONTRACT REF]
+2. KYC STATUS: FULLY VERIFIED AND COMPLIANT WITH LOCAL REGULATIONS.
+3. SUPPORTING DOCUMENTS ARE HELD ON FILE AT OUR END.
+
+PLEASE PROCEED TO APPLY FUNDS TO BENEFICIARY ACCOUNT.
+REGARDS,
+TRADE & REMITTANCE OPERATIONS
+${v.senderBank.toUpperCase()}
+-}`;
+
+    document.getElementById('rfiQueryText').innerText = queryMsg;
+    document.getElementById('rfiReplyText').innerText = replyMsg;
+  }
+
+  function changeStep(delta) {
+    showAll = false;
+    currentStep = Math.min(5, Math.max(1, currentStep + delta));
+    renderSteps();
+  }
+
+  function showAllSteps() {
+    showAll = true;
+    renderSteps();
+  }
+
+  function updateAll() {
+    renderSeal();
+    renderSteps();
+    renderSwiftMessages();
+  }
+
+  function resetDefaults() {
+    document.getElementById('senderBank').value = 'Bangkok Bank PLC, Thailand';
+    document.getElementById('senderSwift').value = 'BKKBTHBK';
+    document.getElementById('senderAcc').value = 'GLO (Acc: 982XXXXXXXX38)';
+    document.getElementById('receiverBank').value = 'Agrani Bank PLC, Bangladesh';
+    document.getElementById('receiverSwift').value = 'AGBKBDDH';
+    document.getElementById('receiverAcc').value = '0200009870056';
+    document.getElementById('amount').value = '4,794,626.00 THB';
+    document.getElementById('uetr').value = '97ed4827-7bf6-4497-9619-5eb84e1690bf';
+    document.getElementById('approvalStatus').value = 'APPROVED';
+    document.getElementById('sealOrg').value = 'AGRANI BANK PLC • INTL DIV';
+    document.getElementById('sealOfficer').value = 'OFFICER ID: BD-AML-4092';
+    currentStep = 1;
+    showAll = false;
+    updateAll();
+  }
+
+  function copyText(elementId) {
+    const text = document.getElementById(elementId).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('মেসেজ ক্লিপবোর্ডে কপি হয়েছে!');
+    });
+  }
+
+  function exportPDF() {
+    const prevShowAll = showAll;
+    showAll = true;
+    renderSteps();
+    setTimeout(() => {
+      window.print();
+      if (!prevShowAll) {
+        showAll = false;
+        renderSteps();
+      }
+    }, 200);
+  }
+
+  function downloadPNG() {
+    const v = getValues();
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const canvas = document.createElement('canvas');
+    const width = 1080;
+    const height = 1360;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = '#0f766e';
+    ctx.fillRect(40, 40, width - 80, 130);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText('SWIFT RFI & International Transfer Report', 70, 95);
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Official Compliance & Investigation Summary', 70, 135);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(40, 195, width - 80, 330);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(40, 195, width - 80, 330);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('1. Transaction Summary', 70, 238);
+
+    ctx.font = '18px sans-serif';
+    ctx.fillStyle = '#334155';
+    const rows = [
+      `Sender Bank: ${v.senderBank} (${v.senderSwift})`,
+      `Ordering Customer: ${v.senderAcc}`,
+      `Receiver Bank: ${v.receiverBank} (${v.receiverSwift})`,
+      `Beneficiary Account: ${v.receiverAcc}`,
+      `Amount & Currency: ${v.amount}`,
+      `UETR Reference: ${v.uetr}`
+    ];
+    rows.forEach((line, i) => {
+      ctx.fillText(line, 70, 282 + i * 38);
+    });
+
+    let stampColor = '#15803d';
+    let stampStatus = 'APPROVED & CLEARED';
+    if (v.approvalStatus === 'PENDING') {
+      stampColor = '#b45309';
+      stampStatus = 'HOLD • PENDING RFI';
+    } else if (v.approvalStatus === 'REJECTED') {
+      stampColor = '#b91c1c';
+      stampStatus = 'DECLINED & RETURNED';
+    }
+
+    ctx.save();
+    ctx.translate(830, 385);
+    ctx.rotate(-0.07);
+    ctx.strokeStyle = stampColor;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-165, -62, 330, 124);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-158, -55, 316, 110);
+
+    ctx.fillStyle = stampColor;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText(v.sealOrg.toUpperCase().slice(0, 28), 0, -24);
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(stampStatus, 0, 8);
+    ctx.font = '13px monospace';
+    ctx.fillText(`${v.sealOfficer} | ${dateStr}`, 0, 36);
+    ctx.restore();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(40, 550, width - 80, 760);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('2. SWIFT MT199 RFI Query Message', 70, 595);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '15px monospace';
+    const msgLines = document.getElementById('rfiQueryText').innerText.split('\n');
+    msgLines.forEach((line, idx) => {
+      if (idx < 27) {
+        ctx.fillText(line, 70, 635 + idx * 24);
+      }
+    });
+
+    const link = document.createElement('a');
+    link.download = `SWIFT-RFI-Report-${v.approvalStatus}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('সিলসহ PNG রিপোর্ট ডাউনলোড হয়েছে!');
+  }
+
+  updateAll();
+</script>
+</body>
+</html>
